@@ -1,6 +1,7 @@
 /** @jsxImportSource preact */
 import { EnsOptions } from "../data/index.ts"
 import { useState } from "preact/hooks"
+import { namehash } from "ethers"
 import styles from "./EnsLookupForm.module.css"
 import { getWeb3Provider } from "@features/utils/index.ts"
 
@@ -21,37 +22,13 @@ export const EnsLookupForm = () => {
     setIsLoading(true)
 
     try {
-      const data = JSON.stringify({
-        query: `{
-            domains(where:{name:"${selectedEnsString}"}) {
-              id
-              name
-            }
-          }`,
-      })
-
-      const response = await fetch(
-        "https://gateway-arbitrum.network.thegraph.com/api/934b65a95f6dd6f3d9a468d9cdda9ec6/subgraphs/id/5XqPmWe6gjyrJtFn9cLy237i4cWw2j9HcUJEXsP5qGtH",
-        {
-          method: "post",
-          body: data,
-          headers: {
-            "Content-Type": "application/json",
-            "Content-Length": data.length.toString(),
-            "User-Agent": "Node",
-          },
-        }
-      )
-      const json = await response.json()
-      const hashName = json.data.domains[0] ? json.data.domains[0].id : "Not Found"
-
       const result = await getWeb3Provider("ETHEREUM_MAINNET")?.resolveName(selectedEnsString)
 
       result &&
         setEnsResult({
           ensName: selectedEnsString,
           address: result,
-          hash: hashName,
+          hash: namehash(selectedEnsString),
         })
     } catch (e) {
       setEnsResult({

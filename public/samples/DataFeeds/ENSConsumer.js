@@ -1,6 +1,6 @@
-const Web3 = require("web3")
+const { ethers } = require("ethers") // requires ethers v6.17.0 or later
 
-const web3 = new Web3("https://rpc.ankr.com/eth")
-web3.eth.ens.getAddress("eth-usd.data.eth").then((address) => {
+const provider = new ethers.JsonRpcProvider("https://ethereum-rpc.publicnode.com")
+provider.resolveName("eth-usd.data.eth").then((address) => {
   console.log(address)
 })
